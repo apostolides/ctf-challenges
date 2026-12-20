@@ -1,0 +1,33 @@
+name: Leaky
+author: osorin
+category: web
+description: >
+  Leaky is a tiny personal-homepage host: log in, upload an .html page, and
+  report a URL if you think someone else's page is harmful. The admin checks
+  every report personally. Probably fine.
+value: 500
+type: docker-dynamic
+image: src
+extra:
+  mem_limit: 512m
+  cpu_period: 100000
+  cpu_quota: 100000
+  initial: 500
+  decay: 50
+  minimum: 100
+flags:
+  - type: regex
+    content: '^HUH2026\{.*\}$'
+
+# NOTE: value/initial/decay/minimum and the resource limits above are
+# placeholders - tune them to match this event's scoring curve. The headless
+# Chrome bot is heavier than a typical web challenge (real browser + GPU-less
+# rendering per /report call), so give it more memory/CPU headroom than a
+# plain API challenge, and test actual report latency under your platform's
+# dynamic-instance resource caps before finalizing.
+#
+# This is a white-box challenge (src/ is the player handout) - login
+# credentials for a non-admin account (e.g. osorin / TyQg9X6rMu) are visible
+# directly in the shipped src/main.py, so nothing needs to be distributed
+# out-of-band. Only ADMIN_PASSWORD is actually secret (randomized per build,
+# never checked into source).

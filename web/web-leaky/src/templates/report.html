@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Leaky - Report</title>
+  <style>
+    body {
+      background: #f0f0f0;
+      font-family: Verdana, Arial, Helvetica, sans-serif;
+    }
+    .wrapper {
+      width: 420px;
+      margin: 12% auto;
+      border: 2px solid #000;
+      background: #ffffff;
+      padding: 24px;
+      text-align: center;
+    }
+    .title {
+      font-weight: bold;
+      font-size: 20px;
+      margin-bottom: 16px;
+    }
+    form {
+      margin-top: 10px;
+    }
+    input[type="text"] {
+      width: 90%;
+      padding: 6px;
+      border: 1px solid #000;
+      margin-bottom: 10px;
+    }
+    input[type="submit"] {
+      padding: 6px 14px;
+      border: 2px outset #000;
+      background: #e0e0e0;
+      cursor: pointer;
+    }
+    .success { margin-top: 12px; font-size: 13px; color: green; display: none; }
+  </style>
+</head>
+<body>
+  <center>
+    <div class="wrapper">
+      <div class="title">Report Harmful Content</div>
+      <form id="reportForm" action="/report" method="post">
+        <input type="text" name="report" placeholder="Enter your URL here" />
+        <br>
+        <input id="reportBtn" type="submit" value="Report" />
+      </form>
+      <div id="reportMsg" class="success">Report submitted. Thank you!</div>
+    </div>
+  </center>
+
+  <script>
+    (function () {
+      var form = document.getElementById('reportForm');
+      var btn  = document.getElementById('reportBtn');
+      var msg  = document.getElementById('reportMsg');
+
+      if (!form) return;
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        var url = (form.report.value || '').trim();
+        if (!url) { alert('Please enter a URL.'); return; }
+
+        btn.disabled = true;
+
+        fetch('/report', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ path: url })
+        })
+        .then(function (res) { return res.json().then(function (j){ return { ok: res.ok, body: j }; }); })
+        .then(function (result) {
+          if (result.ok) {
+            msg.textContent = result.body.message || 'Report submitted. Thank you!';
+            msg.style.display = 'block';
+            form.report.value = '';
+          } else {
+            alert(result.body && result.body.message ? result.body.message : 'Failed to submit report.');
+          }
+          btn.disabled = false;
+        })
+        .catch(function () {
+          alert('Network error. Please try again.');
+          btn.disabled = false;
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

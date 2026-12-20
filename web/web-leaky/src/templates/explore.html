@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>All Submissions</title>
+  <style>
+    body { background: #f0f0f0; font-family: Verdana, Arial, Helvetica, sans-serif; }
+    .wrapper { width: 760px; margin: 6% auto; border: 2px solid #000; background: #fff; padding: 18px; text-align: center; }
+    .title { font-weight: bold; font-size: 20px; margin-bottom: 12px; }
+
+    table { margin: 0 auto; border-collapse: collapse; width: 95%; table-layout: fixed; }
+    th, td { border: 1px solid #000; padding: 6px 10px; text-align: left; }
+    th { background: #d9d9d9; }
+    td strong { font-weight: bold; }
+    .username-col { width: 25%; }
+    .filename-col { width: 55%; word-break: break-all; }
+    .link-col { width: 20%; text-align: center; }
+
+    .r0 { background: #ffffff; }
+    .r1 { background: #f7f7f7; }
+
+    .empty { font-style: italic; color: #333; }
+    a { color: #0000ee; text-decoration: none; }
+    .footer-link { display: block; margin-top: 20px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <center>
+    <div class="wrapper">
+      <div class="title">All Submissions</div>
+
+      {% if all_uploads and all_uploads|length > 0 %}
+        <table>
+          <tr>
+            <th class="username-col">Username</th>
+            <th class="filename-col">Filename</th>
+            <th class="link-col">Link</th>
+          </tr>
+
+          {% for user, files in all_uploads.items() %}
+            {% set files = files or [] %}
+            {% if files|length == 0 %}
+              <tr class="{{ loop.cycle('r0','r1') }}">
+                <td class="username-col"><strong>{{ user }}</strong></td>
+                <td class="filename-col"><em>No uploads</em></td>
+                <td class="link-col">—</td>
+              </tr>
+            {% else %}
+              {% for fname in files %}
+                <tr class="{{ loop.cycle('r0','r1') }}">
+                  <td class="username-col"><strong>{{ user }}</strong></td>
+                  <td class="filename-col">{{ fname }}</td>
+                  <td class="link-col">
+                    {% set href = fname %}
+                    {% if (fname|lower)[:7] != 'http://' and (fname|lower)[:8] != 'https://' and fname[0] != '/' %}
+                      {% set href = '/uploads/' ~ fname %}
+                    {% endif %}
+                    <a href="{{ href }}" target="_blank" rel="noopener">view</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            {% endif %}
+          {% endfor %}
+        </table>
+      {% else %}
+        <div class="empty">No submissions yet.</div>
+      {% endif %}
+
+      <a class="footer-link" href="/report">Report a page</a>
+    </div>
+  </center>
+</body>
+</html>

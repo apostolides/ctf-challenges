@@ -1,0 +1,13 @@
+version: "3.9"
+services:
+  api:
+    build: .
+    container_name: api
+    restart: always
+    ports:
+      - "4242:4242"
+    extra_hosts:
+      # lets the in-container bot reach a callback listener running on the
+      # host machine (used by writeup/solve.py's exfil step during local/CI
+      # testing) - Docker Desktop does not always wire this up automatically.
+      - "host.docker.internal:host-gateway"

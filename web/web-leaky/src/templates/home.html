@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Leaky - Home</title>
+  <style>
+    body {
+      background: #f0f0f0;
+      font-family: Verdana, Arial, Helvetica, sans-serif;
+    }
+    .wrapper {
+      width: 600px;
+      margin: 8% auto;
+      border: 2px solid #000;
+      background: #ffffff;
+      padding: 18px;
+      text-align: center;
+    }
+    .username {
+      font-weight: bold;
+      font-size: 18px;
+      margin-bottom: 18px;
+    }
+    table {
+      margin: 0 auto;
+      border-collapse: collapse;
+      width: 90%;
+    }
+    th, td {
+      border: 1px solid #000;
+      padding: 6px 10px;
+    }
+    th { background: #e0e0e0; }
+    form { margin-top: 20px; }
+    input[type="file"] { margin: 10px 0; }
+    input[type="submit"] {
+      padding: 6px 14px;
+      border: 2px outset #000;
+      background: #e0e0e0;
+      cursor: pointer;
+    }
+    .footer-link { display: block; margin-top: 20px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <center>
+    <div class="wrapper">
+      <div class="username">Welcome, <span>{{ username }}</span></div>
+
+      <table>
+        <tr>
+          <th>My Pages</th>
+        </tr>
+        {% if uploads and uploads|length > 0 %}
+          {% for fname in uploads %}
+            <tr>
+              <td><a href="/uploads/{{ fname }}" target="_blank" rel="noopener">{{ fname }}</a></td>
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td><em>No uploads yet.</em></td>
+          </tr>
+        {% endif %}
+      </table>
+
+      <form id="uploadForm" action="/upload" method="post" enctype="multipart/form-data">
+        <label for="file">Upload a file:</label><br>
+        <input type="file" id="file" name="file" accept=".html" /><br>
+        <input id="uploadBtn" type="submit" value="Upload" />
+      </form>
+
+      <a class="footer-link" href="/explore">Explore all submissions</a>
+    </div>
+  </center>
+
+<script>
+  (function () {
+    var form = document.getElementById('uploadForm');
+    var btn = document.getElementById('uploadBtn');
+    if (!form) return;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!form.file || !form.file.files || form.file.files.length === 0) {
+        alert('Please choose a file first.');
+        return;
+      }
+      btn.disabled = true;
+      var fd = new FormData(form);
+      fetch(form.action, { method: 'POST', body: fd })
+        .then(function (res) { return res.ok ? res : Promise.reject(res); })
+        .then(function () { window.location.reload(); })
+        .catch(function () {
+          btn.disabled = false;
+          alert('Upload failed. Please try again.');
+        });
+    });
+  })();
+</script>
+</body>
+</html>
