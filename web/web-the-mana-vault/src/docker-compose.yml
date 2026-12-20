@@ -1,0 +1,8 @@
+services:
+  eshop:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - FLAG=HUH2026{r4cE_c0Nd1710N_H74n_k41_perU51_en705_Ulh2?}
+    restart: unless-stopped

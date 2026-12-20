@@ -1,0 +1,13 @@
+{
+  "name": "cozy-eshop-race",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A cozy little eshop. Totally fair pricing. Definitely no race conditions here.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
